@@ -1,0 +1,15 @@
+.git
+.agents
+.codex
+.env*
+.DS_Store
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/dist
+data
+docs
+refs
+tests
+*.db
+*.log

@@ -1,0 +1,10 @@
+services:
+  aede:
+    build: .
+    image: aede:latest
+    environment:
+      THREADS: ${THREADS:-4}
+      RESULT_TTL_SECONDS: ${RESULT_TTL_SECONDS:-1800}
+    ports:
+      - "${HOST_PORT:-1902}:8080"
+    restart: unless-stopped
