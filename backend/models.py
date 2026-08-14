@@ -81,24 +81,3 @@ class JobResp(BaseModel):
     songs: List[JobSong]
     status: str = "running"
     result_ready: bool = False
-
-
-class Settings(BaseModel):
-    """The editable slice of spotdl's options exposed in the Settings tab.
-
-    Choice validation is delegated to ``config._coerce_settings``. Settings are held
-    only in process memory and reset whenever the container restarts.
-    """
-
-    format: str = "mp3"
-    bitrate: str = "128k"
-    threads: int = Field(4, ge=1, le=16)
-    output_template: str = "{artists} - {title}.{output-ext}"
-    audio_providers: List[str] = Field(default_factory=lambda: ["youtube-music"])
-    lyrics_providers: List[str] = Field(
-        default_factory=lambda: ["genius", "azlyrics", "musixmatch"]
-    )
-    sponsor_block: bool = False
-    generate_lrc: bool = False
-    skip_explicit: bool = False
-    overwrite: str = "skip"

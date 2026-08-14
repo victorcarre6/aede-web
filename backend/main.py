@@ -16,15 +16,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
 
-from config import (
-    AUDIO_PROVIDER_CHOICES,
-    BITRATE_CHOICES,
-    _coerce_settings,
-    FORMAT_CHOICES,
-    LYRICS_PROVIDER_CHOICES,
-    OVERWRITE_CHOICES,
-    ensure_temp_dir,
-)
+from config import ensure_temp_dir
 from events import EventBus
 from models import (
     JobReq,
@@ -32,7 +24,6 @@ from models import (
     RecommendationResp,
     ResolveReq,
     ResolveResp,
-    Settings,
     SongDTO,
 )
 from services.engine import Engine
@@ -68,17 +59,6 @@ app.add_middleware(
 @app.get("/api/health")
 def health():
     return engine.health()
-
-
-@app.get("/api/options")
-def options():
-    return {
-        "format": FORMAT_CHOICES,
-        "bitrate": BITRATE_CHOICES,
-        "overwrite": OVERWRITE_CHOICES,
-        "audio_providers": AUDIO_PROVIDER_CHOICES,
-        "lyrics_providers": LYRICS_PROVIDER_CHOICES,
-    }
 
 
 # --- search / resolve ----------------------------------------------------------
@@ -244,21 +224,6 @@ def download_result(job_id: str):
         media_type="application/zip",
         background=BackgroundTask(_remove_delivered, job_id, tmp.name),
     )
-
-
-# --- settings ------------------------------------------------------------------
-
-
-@app.get("/api/settings")
-def get_settings():
-    return engine.settings
-
-
-@app.put("/api/settings")
-def put_settings(payload: Settings):
-    clean = _coerce_settings(payload.model_dump())
-    engine.reconfigure(clean)
-    return clean
 
 
 # In the production image Vite assets are copied here. API routes above retain

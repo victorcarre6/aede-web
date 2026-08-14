@@ -3,11 +3,9 @@
 import type {
   Health,
   Job,
-  Options,
   Recommendations,
   RecommendationSeed,
   ResolveResp,
-  Settings,
   Song,
 } from "./types";
 
@@ -33,8 +31,6 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => req<Health>("/health"),
-  options: () => req<Options>("/options"),
-
   search: (q: string) =>
     req<Song[]>(`/search?q=${encodeURIComponent(q)}`),
 
@@ -57,11 +53,5 @@ export const api = {
       body: JSON.stringify({ queries, name: name ?? null }),
     }),
 
-  getSettings: () => req<Settings>("/settings"),
-  putSettings: (settings: Settings) =>
-    req<Settings>("/settings", {
-      method: "PUT",
-      body: JSON.stringify(settings),
-    }),
   resultUrl: (jobId: string) => `${BASE}/jobs/${encodeURIComponent(jobId)}/result`,
 };

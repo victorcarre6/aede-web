@@ -1,8 +1,7 @@
 # Aede frontend
 
 React and TypeScript interface for Aede. It provides Spotify search and selection, a
-live download queue, one-time result saving, YouTube Music suggestions, and session
-settings.
+live download queue, one-time result saving, and YouTube Music suggestions.
 
 ## Development
 

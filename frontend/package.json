@@ -10,10 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@radix-ui/react-select": "^2.1.4",
-    "@radix-ui/react-slider": "^1.2.2",
-    "@radix-ui/react-switch": "^1.1.2",
-    "@radix-ui/react-tabs": "^1.1.21",
     "classnames": "^2.5.1",
     "lucide-react": "^1.28.0",
     "react": "^19.2.8",

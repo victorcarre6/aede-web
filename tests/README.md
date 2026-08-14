@@ -10,7 +10,7 @@ pip install pytest
 pytest tests/backend -q
 ```
 
-- `test_config.py` — settings validation/clamping and temporary downloader paths.
+- `test_config.py` — fixed downloader configuration and temporary paths.
 - `test_ephemeral_results.py` — one-time result consumption and file cleanup.
 - `test_media.py` — response MIME types.
 - `test_recommendations.py` — normalization, fallback behavior, and caching for

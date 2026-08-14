@@ -15,12 +15,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from config import (
-    DEFAULT_SETTINGS,
-    DOWNLOAD_DIR,
-    build_downloader_options,
-    cookie_file,
-)
+from config import THREADS, build_downloader_options, cookie_file
 from events import EventBus
 
 logger = logging.getLogger("aede.engine")
@@ -34,7 +29,6 @@ def _g(obj: Any, name: str, default: Any = None) -> Any:
 class Engine:
     def __init__(self, bus: EventBus) -> None:
         self.bus = bus
-        self.settings: Dict[str, Any] = dict(DEFAULT_SETTINGS)
         self.loop: Optional[asyncio.AbstractEventLoop] = None
 
         self.downloader: Any = None
@@ -77,11 +71,11 @@ class Engine:
             self.init_error = f"spotify: {exc}"
             logger.warning("Spotify client unavailable: %s", exc)
 
-    def _build_downloader(self, settings: Dict[str, Any]) -> None:
+    def _build_downloader(self) -> None:
         from spotdl.download.downloader import Downloader
         from spotdl.download.progress_handler import ProgressHandler
 
-        opts = build_downloader_options(settings)
+        opts = build_downloader_options()
         self.downloader = Downloader(settings=opts, loop=self.loop)
         # Replace spotdl's TUI-less handler with one that streams to our SSE bus and
         # keeps finished songs in the tracker (web_ui=True).
@@ -92,26 +86,13 @@ class Engine:
 
     def _init_downloader(self) -> None:
         try:
-            self._build_downloader(self.settings)
+            self._build_downloader()
             logger.info("Downloader ready")
         except Exception as exc:  # noqa: BLE001 - usually missing ffmpeg
             self.downloader = None
             self.downloader_ready = False
             self.init_error = f"downloader: {exc}"
             logger.warning("Downloader unavailable (downloads disabled): %s", exc)
-
-    def reconfigure(self, new_settings: Dict[str, Any]) -> None:
-        self.settings = new_settings
-        if self.loop is None:
-            return
-        try:
-            self._build_downloader(new_settings)
-            logger.info("Downloader reconfigured")
-        except Exception as exc:  # noqa: BLE001
-            self.downloader = None
-            self.downloader_ready = False
-            self.init_error = f"reconfigure: {exc}"
-            logger.warning("Reconfigure failed: %s", exc)
 
     def health(self) -> Dict[str, Any]:
         from services.media import ffmpeg_available
@@ -152,24 +133,6 @@ class Engine:
             "downloaded": False,
         }
 
-    def song_to_record(self, song: Any, path: Any, size: int) -> Dict[str, Any]:
-        return {
-            "url": _g(song, "url"),
-            "title": _g(song, "name", "") or "",
-            "artist": _g(song, "artist", "") or "",
-            "artists": _g(song, "artists", []) or [],
-            "album": _g(song, "album_name", "") or "",
-            "album_artist": _g(song, "album_artist", "") or "",
-            "year": _g(song, "year"),
-            "genres": _g(song, "genres", []) or [],
-            "duration": int(_g(song, "duration", 0) or 0),
-            "fmt": self.settings["format"],
-            "bitrate": str(self.settings["bitrate"]),
-            "size_bytes": size,
-            "path": str(path),
-            "cover_url": _g(song, "cover_url"),
-        }
-
     # --- resolve / search ------------------------------------------------------
 
     async def resolve(self, queries: List[str]) -> List[Any]:
@@ -183,9 +146,8 @@ class Engine:
         if to_fetch:
             from spotdl.utils.search import parse_query
 
-            threads = int(self.settings["threads"])
             fetched = await self.loop.run_in_executor(
-                None, lambda: parse_query(to_fetch, threads=threads)
+                None, lambda: parse_query(to_fetch, threads=THREADS)
             )
             for song in fetched:
                 if _g(song, "url"):

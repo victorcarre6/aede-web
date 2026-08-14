@@ -3,8 +3,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import { DownloadTab } from "./components/DownloadTab";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { SettingsTab } from "./components/SettingsTab";
-import { Tabs } from "./components/Tabs";
 import { Pill } from "./components/ui";
 import { api } from "./lib/api";
 import { applyEvent, isActive, seedJob } from "./lib/downloads";
@@ -12,13 +10,6 @@ import type { Queue } from "./lib/downloads";
 import { connectEvents } from "./lib/sse";
 import type { ConnState } from "./lib/sse";
 import type { Health, RecommendationSeed } from "./lib/types";
-
-type TabValue = "download" | "settings";
-
-const TAB_ITEMS: { value: TabValue; label: string }[] = [
-  { value: "download", label: "Download" },
-  { value: "settings", label: "Settings" },
-];
 
 const CONN_TONE: Record<ConnState, "success" | "warning" | "neutral"> = {
   open: "success",
@@ -33,7 +24,6 @@ const CONN_LABEL: Record<ConnState, string> = {
 };
 
 export function App() {
-  const [tab, setTab] = useState<TabValue>("download");
   const [queue, setQueue] = useState<Queue>({});
   const [conn, setConn] = useState<ConnState>("connecting");
   const [readyJobs, setReadyJobs] = useState<Set<string>>(new Set());
@@ -128,35 +118,22 @@ export function App() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
-        <Tabs<TabValue>
-          items={TAB_ITEMS}
-          value={tab}
-          onValueChange={setTab}
-          theme="pill"
-          className="mb-5"
-        />
-
-        <ErrorBoundary key={tab}>
-          {tab === "download" && (
-            <DownloadTab
-              queue={queue}
-              recommendationSeed={recommendationSeed}
-              downloaderReady={!!health?.downloader_ready}
-              readyJobs={readyJobs}
-              onStartJob={startJob}
-              onClearFinished={clearFinished}
-              onResultConsumed={(jobId) =>
-                setReadyJobs((jobs) => {
-                  const next = new Set(jobs);
-                  next.delete(jobId);
-                  return next;
-                })
-              }
-            />
-          )}
-          {tab === "settings" && (
-            <SettingsTab health={health} onAfterSave={refreshHealth} />
-          )}
+        <ErrorBoundary>
+          <DownloadTab
+            queue={queue}
+            recommendationSeed={recommendationSeed}
+            downloaderReady={!!health?.downloader_ready}
+            readyJobs={readyJobs}
+            onStartJob={startJob}
+            onClearFinished={clearFinished}
+            onResultConsumed={(jobId) =>
+              setReadyJobs((jobs) => {
+                const next = new Set(jobs);
+                next.delete(jobId);
+                return next;
+              })
+            }
+          />
         </ErrorBoundary>
       </main>
 

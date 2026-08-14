@@ -78,27 +78,6 @@ export interface Job {
   result_ready: boolean;
 }
 
-export interface Settings {
-  format: string;
-  bitrate: string;
-  threads: number;
-  output_template: string;
-  audio_providers: string[];
-  lyrics_providers: string[];
-  sponsor_block: boolean;
-  generate_lrc: boolean;
-  skip_explicit: boolean;
-  overwrite: string;
-}
-
-export interface Options {
-  format: string[];
-  bitrate: string[];
-  overwrite: string[];
-  audio_providers: string[];
-  lyrics_providers: string[];
-}
-
 export type SSEEvent =
   | { type: "hello" }
   | {
