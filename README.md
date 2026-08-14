@@ -10,9 +10,11 @@ download or after `RESULT_TTL_SECONDS` (30 minutes by default).
 1. Push this repository to GitHub.
 2. In SnapDeploy, create a container from that repository and select the branch.
 3. Keep the repository root as the build root. SnapDeploy will use `Dockerfile`.
-4. Configure container port `8080` and health path `/api/health`.
-5. Optionally set `THREADS` (default `4`) and `RESULT_TTL_SECONDS` (default `1800`).
-6. Deploy. Future pushes to the configured branch can trigger automatic deployments.
+4. Select the custom Docker/Dockerfile deployment mode rather than Python or Node
+   framework auto-detection.
+5. Configure container port `8080` and health path `/api/health`.
+6. Optionally set `THREADS` (default `4`) and `RESULT_TTL_SECONDS` (default `1800`).
+7. Deploy. Future pushes to the configured branch can trigger automatic deployments.
 
 The app intentionally has no volume and needs no database. A rolling deployment or
 container restart discards active jobs, which is part of the stateless design.
